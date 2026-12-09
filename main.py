@@ -56,7 +56,7 @@ class PredictionResponse(BaseModel):
 
 @app.get('/')
 def greet():
-    return {'message': 'Welcome Guys'}
+    return {'message': 'Welcome to Mindscope'}
 
 
 @app.post('/predict', response_model=PredictionResponse) #6.77777
