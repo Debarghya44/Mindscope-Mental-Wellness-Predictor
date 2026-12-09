@@ -1,6 +1,6 @@
 /* MindScope – front-end logic (vanilla JS) */
 // Replace the URL below with your live Render URL ending in /predict
-const API_URL = "https://your-render-service-name.onrender.com/predict";
+const API_URL = "https://mindscope-mental-wellness-predictor.onrender.com/predict";
 const GAUGE_MAX = 10;          // display scale for the gauge only
 const CIRCUMFERENCE = 528;     // 2 * PI * r (r = 84)
 
