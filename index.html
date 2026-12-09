@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindScope – Mental Health Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="#home" class="brand"><span class="brand-mark"><i class="fa-solid fa-brain"></i></span>MindScope</a>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#disclaimer">Disclaimer</a>
+    <button type="button" class="icon-btn" id="audioBtn" aria-label="Toggle calming ambient audio" title="Ambient Sound (Off)">
+      <i class="fa-solid fa-volume-xmark"></i>
+    </button>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle light or dark mode" title="Switch to Light Mode">
+      <i class="fa-solid fa-sun"></i>
+    </button>
+    <a href="#assessment" class="btn btn-small">Start assessment</a>
+  </nav>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-copy">
+    <p class="pill"><i class="fa-solid fa-leaf"></i> Educational ML tool</p>
+    <h1>Understand Your Digital Habits. Explore Your Mental Wellness.</h1>
+    <p class="lead">MindScope uses a machine learning model trained on student survey data to estimate a mental health score from your social media use, sleep, activity and stress. Answer 12 quick questions and see what the model returns.</p>
+    <div class="hero-actions">
+      <a href="#assessment" class="btn" id="startBtn"><i class="fa-solid fa-play"></i> Start Assessment</a>
+      <a href="#about" class="btn btn-ghost">How it works</a>
+    </div>
+    <ul class="hero-facts">
+      <li><i class="fa-solid fa-clock"></i> About 2 minutes</li>
+      <li><i class="fa-solid fa-user-shield"></i> Not stored by this page</li>
+      <li><i class="fa-solid fa-microchip"></i> Live model prediction</li>
+    </ul>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+        <radialGradient id="g2"><stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#f5f3ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="200" cy="200" r="190" fill="url(#g2)"/>
+      <circle class="ring r1" cx="200" cy="200" r="150" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 10"/>
+      <circle class="ring r2" cx="200" cy="200" r="110" fill="none" stroke="#99f6e4" stroke-width="2" stroke-dasharray="2 8"/>
+      <circle cx="200" cy="200" r="70" fill="url(#g1)"/>
+      <path d="M180 200c0-14 10-24 22-24 6 0 10 2 13 5 3-3 8-5 13-5 12 0 20 10 20 22 0 8-4 14-9 18 1 4 0 9-4 13-5 5-12 5-17 2-5 4-14 3-19-2-4-4-5-9-4-13-9-4-15-9-15-16z" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="orb o1"><circle cx="200" cy="50" r="14" fill="#14b8a6"/></g>
+      <g class="orb o2"><circle cx="310" cy="200" r="10" fill="#6366f1"/></g>
+      <g class="orb o3"><circle cx="200" cy="310" r="12" fill="#a78bfa"/></g>
+    </svg>
+    <div class="float-chip c1"><i class="fa-solid fa-moon"></i> Sleep</div>
+    <div class="float-chip c2"><i class="fa-solid fa-mobile-screen"></i> Screen time</div>
+    <div class="float-chip c3"><i class="fa-solid fa-person-running"></i> Activity</div>
+  </div>
+</section>
+
+<!-- ASSESSMENT -->
+<section class="panel" id="assessment">
+  <div class="section-head">
+    <h2>Your assessment</h2>
+    <p>Three short steps. Every field is required.</p>
+  </div>
+
+  <div class="card form-card" id="formCard">
+    <ol class="progress" id="progress">
+      <li class="active"><span>1</span><em>About you</em></li>
+      <li><span>2</span><em>Digital life</em></li>
+      <li><span>3</span><em>Lifestyle</em></li>
+    </ol>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+    <form id="form" novalidate>
+      <!-- Step 1 -->
+      <fieldset class="step active" data-step="1">
+        <h3>Personal information</h3>
+
+        <div class="field">
+          <label for="age">Age <output id="ageOut">21</output></label>
+          <input type="range" id="age" min="10" max="100" value="21">
+        </div>
+
+        <div class="field">
+          <label>Gender</label>
+          <div class="choices cols-2" data-name="gender">
+            <button type="button" class="choice" data-value="Male"><i class="fa-solid fa-mars"></i> Male</button>
+            <button type="button" class="choice" data-value="Female"><i class="fa-solid fa-venus"></i> Female</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="countryInput">Country</label>
+          <div class="combo" id="combo">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="countryInput" placeholder="Search your country" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="countryList">
+            <ul id="countryList" role="listbox"></ul>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Academic level</label>
+          <div class="choices cols-3" data-name="academic_level">
+            <button type="button" class="choice" data-value="High School"><i class="fa-solid fa-school"></i> High School</button>
+            <button type="button" class="choice" data-value="Undergraduate"><i class="fa-solid fa-book-open"></i> Undergraduate</button>
+            <button type="button" class="choice" data-value="Graduate"><i class="fa-solid fa-graduation-cap"></i> Graduate</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Step 2 -->
+      <fieldset class="step" data-step="2">
+        <h3>Digital lifestyle</h3>
+
+        <div class="field">
+          <label for="platform">Most used platform</label>
+          <select id="platform">
+            <option value="">Choose a platform</option>
+            <option>Facebook</option><option>LinkedIn</option><option>Instagram</option>
+            <option>Snapchat</option><option>Twitter</option><option>YouTube</option>
+            <option>TikTok</option><option>LINE</option><option>KakaoTalk</option>
+            <option>VKontakte</option><option>WhatsApp</option><option>WeChat</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Main purpose of use</label>
+          <div class="choices cols-4" data-name="purpose_of_use">
+            <button type="button" class="choice" data-value="Networking"><i class="fa-solid fa-people-arrows"></i> Networking</button>
+            <button type="button" class="choice" data-value="Education"><i class="fa-solid fa-book"></i> Education</button>
+            <button type="button" class="choice" data-value="Entertainment"><i class="fa-solid fa-film"></i> Entertainment</button>
+            <button type="button" class="choice" data-value="News"><i class="fa-solid fa-newspaper"></i> News</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="usage">Average daily usage <output id="usageOut">5</output> h</label>
+          <input type="range" id="usage" min="0" max="24" step="0.5" value="5">
+        </div>
+
+        <div class="field">
+          <label for="unlocks">Phone unlocks per day</label>
+          <input type="number" id="unlocks" min="0" step="1" value="60" inputmode="numeric">
+        </div>
+      </fieldset>
+
+      <!-- Step 3 -->
+      <fieldset class="step" data-step="3">
+        <h3>Lifestyle</h3>
+
+        <div class="field">
+          <label for="study">Study hours per day <output id="studyOut">4</output> h</label>
+          <input type="range" id="study" min="0" max="24" step="0.5" value="4">
+        </div>
+        <div class="field">
+          <label for="activity">Physical activity per day <output id="activityOut">1</output> h</label>
+          <input type="range" id="activity" min="0" max="24" step="0.5" value="1">
+        </div>
+        <div class="field">
+          <label for="sleep">Sleep per night <output id="sleepOut">7</output> h</label>
+          <input type="range" id="sleep" min="0" max="24" step="0.5" value="7">
+        </div>
+
+        <div class="field">
+          <label>Stress level</label>
+          <div class="choices cols-4" data-name="stress_level">
+            <button type="button" class="choice stress" data-value="Low"><i class="fa-regular fa-face-smile"></i> Low</button>
+            <button type="button" class="choice stress" data-value="Medium"><i class="fa-regular fa-face-meh"></i> Medium</button>
+            <button type="button" class="choice stress" data-value="High"><i class="fa-regular fa-face-frown"></i> High</button>
+            <button type="button" class="choice stress" data-value="Very High"><i class="fa-regular fa-face-tired"></i> Very High</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="error" id="formError" role="alert" hidden></p>
+
+      <div class="nav-btns">
+        <button type="button" class="btn btn-ghost" id="prevBtn"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+        <button type="button" class="btn" id="nextBtn">Continue <i class="fa-solid fa-arrow-right"></i></button>
+        <button type="submit" class="btn" id="submitBtn" hidden><span class="btn-label">Get my prediction</span><span class="spinner" hidden></span></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="panel" id="results" hidden>
+  <div class="section-head">
+    <h2>Your prediction</h2>
+    <p>Returned by the MindScope model for the answers you gave.</p>
+  </div>
+
+  <div class="results-grid">
+    <div class="card gauge-card">
+      <div class="gauge">
+        <svg viewBox="0 0 200 200">
+          <defs><linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="84" class="g-track"/>
+          <circle cx="100" cy="100" r="84" class="g-fill" id="gaugeFill" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="gauge-text">
+          <strong id="scoreValue">0.00</strong>
+          <span>predicted score</span>
+        </div>
+      </div>
+      <p class="gauge-note">Gauge drawn on a 0–10 scale for display only. The number comes directly from the model.</p>
+    </div>
+
+    <div class="card">
+      <h3>Your inputs</h3>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+  </div>
+
+  <!-- NEW: Explainability & What-If Simulator -->
+  <div class="results-grid" style="margin-top: 20px;">
+    <div class="card">
+      <h3><i class="fa-solid fa-magnifying-glass-chart"></i> Key Habit Factors</h3>
+      <div id="factorsList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;"></div>
+    </div>
+
+    <div class="card">
+      <h3><i class="fa-solid fa-sliders"></i> What-If Simulator</h3>
+      <p style="font-size: 0.9rem; opacity: 0.75; margin-bottom: 12px;">How small daily changes could shift your predicted score:</p>
+      <div id="whatIfList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+  </div>
+
+  <div class="card tips" style="margin-top: 20px;">
+    <h3>General wellness suggestions</h3>
+    <ul id="tipList"></ul>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn btn-ghost" id="retakeBtn"><i class="fa-solid fa-rotate-left"></i> Retake Assessment</button>
+    <button class="btn" id="downloadBtn"><i class="fa-solid fa-download"></i> Download Results</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="panel about" id="about">
+  <div class="section-head"><h2>About MindScope</h2></div>
+  <div class="about-grid">
+    <p>MindScope is a student machine learning project. A regression model trained on survey data relating social media habits, sleep, activity and stress to a self-reported mental health score. This page sends your answers to a FastAPI service that runs the model and returns one number.</p>
+    <p>It shows how digital habits and daily routines relate to wellbeing in a dataset. It cannot describe you as an individual, and it does not interpret the score for you.</p>
+  </div>
+</section>
+
+<section class="panel" id="disclaimer">
+  <div class="disclaimer">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      <h3>Disclaimer</h3>
+      <p>MindScope is an educational ML prediction tool. It is not a medical diagnosis, screening or treatment advice. If you are struggling or worried about your mental health, please talk to a qualified professional or someone you trust. If you are in immediate danger, contact your local emergency services.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="brand"><span class="brand-mark"><i class="fa-solid fa-brain"></i></span>MindScope</span>
+  <small>Educational project. Not medical advice.</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
