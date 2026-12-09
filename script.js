@@ -1,9 +1,9 @@
 /* MindScope – front-end logic (vanilla JS) */
-const API_URL = "https://mindscope-mental-wellness-predictor.onrender.com/predict";
+// Replace the URL below with your live Render URL ending in /predict
+const API_URL = "https://your-render-service-name.onrender.com/predict";
 const GAUGE_MAX = 10;          // display scale for the gauge only
 const CIRCUMFERENCE = 528;     // 2 * PI * r (r = 84)
 
-// "USA" and "UK" match the names your backend groups on (top_countries).
 const COUNTRIES = ["Afghanistan","Argentina","Australia","Austria","Bangladesh","Belgium","Brazil","Canada","Chile","China","Colombia","Czech Republic","Denmark","Egypt","Ethiopia","Finland","France","Germany","Ghana","Greece","Hong Kong","Hungary","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Japan","Jordan","Kenya","Malaysia","Mexico","Morocco","Nepal","Netherlands","New Zealand","Nigeria","Norway","Pakistan","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Saudi Arabia","Singapore","South Africa","South Korea","Spain","Sri Lanka","Sweden","Switzerland","Taiwan","Thailand","Turkey","UAE","UK","Ukraine","USA","Vietnam","Other"];
 
 const state = { step: 1, answers: {}, lastResult: null };
@@ -78,7 +78,6 @@ countryList.addEventListener("mousedown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!e.target.closest("#combo")) openList(false); });
 countryInput.addEventListener("blur", () => {
-  // Snap to an exact match (case-insensitive) if the user typed one
   const exact = COUNTRIES.find((c) => c.toLowerCase() === countryInput.value.trim().toLowerCase());
   if (exact) pickCountry(exact);
 });
@@ -130,7 +129,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* ---------- Build payload (numbers as numbers) ---------- */
+/* ---------- Build payload ---------- */
 function buildPayload() {
   return {
     age: parseInt($("age").value, 10),
@@ -191,7 +190,7 @@ els.form.addEventListener("submit", async (e) => {
   } catch (err) {
     const offline = err instanceof TypeError;
     showError(offline
-      ? "Could not reach the backend at http://127.0.0.1:8000. Check that FastAPI is running (uvicorn main:app --reload) and try again."
+      ? "Could not reach the backend server. Check that the backend URL is live and try again."
       : err.message);
   } finally {
     setLoading(false);
@@ -212,25 +211,6 @@ function showResults() {
   ];
   $("statGrid").innerHTML = stats.map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join("");
 
-  // Render Key Habit Factors
-  $("factorsList").innerHTML = keyFactors.map((item) => {
-    const isRisk = item.status === "Risk";
-    const bg = isRisk ? "#fee2e2" : "#dcfce7";
-    const color = isRisk ? "#b91c1c" : "#15803d";
-    return `
-      <div style="padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-        <div>
-          <strong>${item.factor}</strong>
-          <div style="font-size: 0.88rem; color: #475569; margin-top: 2px;">${item.detail}</div>
-        </div>
-        <span style="padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; background: ${bg}; color: ${color};">
-          ${item.status}
-        </span>
-      </div>
-    `;
-  }).join("");
-
-// Render Key Habit Factors
   $("factorsList").innerHTML = keyFactors.map((item) => {
     const badgeClass = item.status === "Risk" ? "badge-risk" : "badge-pos";
     return `
@@ -244,7 +224,6 @@ function showResults() {
     `;
   }).join("");
 
-  // Render What-If Simulator
   $("whatIfList").innerHTML = whatIfScenarios.map((sim) => {
     const sign = sim.score_change >= 0 ? "+" : "";
     const deltaClass = sim.score_change >= 0 ? "delta-pos" : "delta-neg";
@@ -258,9 +237,36 @@ function showResults() {
       </div>
     `;
   }).join("");
+
+  $("tipList").innerHTML = buildTips(p).map(([icon, text]) => `<li><i class="fa-solid ${icon}"></i><span>${text}</span></li>`).join("");
+
+  animateGauge(score);
+  els.results.scrollIntoView({ behavior: "smooth" });
 }
 
-// General habit suggestions only. They do not interpret the model's score.
+function animateGauge(score) {
+  const fill = $("gaugeFill"), value = $("scoreValue");
+  const ratio = Math.min(Math.max(score / GAUGE_MAX, 0), 1);
+  const targetOffset = CIRCUMFERENCE * (1 - ratio);
+
+  fill.style.transition = "none";
+  fill.style.strokeDashoffset = CIRCUMFERENCE;
+  void fill.getBoundingClientRect();
+  fill.style.transition = "";
+  fill.style.strokeDashoffset = targetOffset;
+
+  const start = performance.now(), dur = 1200;
+  function tick(now) {
+    const elapsed = Math.max(0, now - start);
+    const t = Math.min(elapsed / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    value.textContent = (score * eased).toFixed(2);
+    if (t < 1) requestAnimationFrame(tick);
+    else value.textContent = score.toFixed(2);
+  }
+  requestAnimationFrame(tick);
+}
+
 function buildTips(p) {
   const tips = [
     ["fa-moon", "Keep a steady sleep schedule. Going to bed and waking at similar times helps most people feel more rested."],
@@ -354,7 +360,7 @@ function createPinkNoiseBuffer(ctx) {
 
 function playSoftChime() {
   if (!audioCtx || !isPlaying) return;
-  const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // Soft C-major pentatonic
+  const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
   const freq = notes[Math.floor(Math.random() * notes.length)];
   const now = audioCtx.currentTime;
 
@@ -363,7 +369,6 @@ function playSoftChime() {
   osc.type = "sine";
   osc.frequency.setValueAtTime(freq, now);
 
-  // Slow 2s fade in, 3.5s fade out
   noteGain.gain.setValueAtTime(0.0001, now);
   noteGain.gain.linearRampToValueAtTime(0.035, now + 2.0);
   noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
@@ -383,7 +388,6 @@ function toggleAmbientAudio() {
     masterGain.gain.value = 0.0001;
     masterGain.connect(audioCtx.destination);
 
-    // 1. Soft Ocean Wave Layer
     const noise = audioCtx.createBufferSource();
     noise.buffer = createPinkNoiseBuffer(audioCtx);
     noise.loop = true;
@@ -392,10 +396,9 @@ function toggleAmbientAudio() {
     waveFilter.type = "lowpass";
     waveFilter.frequency.value = 300;
 
-    // Slow breathing LFO to make the waves roll in and out gently
     const lfo = audioCtx.createOscillator();
     const lfoGain = audioCtx.createGain();
-    lfo.frequency.value = 0.11; // ~9 second wave cycle
+    lfo.frequency.value = 0.11;
     lfoGain.gain.value = 130;
     lfo.connect(lfoGain);
     lfoGain.connect(waveFilter.frequency);
@@ -405,7 +408,6 @@ function toggleAmbientAudio() {
     noise.start();
     lfo.start();
 
-    // 2. Gentle Periodic Chimes
     chimeTimer = setInterval(playSoftChime, 5500);
   }
 
